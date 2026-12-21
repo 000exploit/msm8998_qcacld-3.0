@@ -338,6 +338,7 @@ EXPORT_SYMBOL(country_code);
 static int enable_11d = -1;
 static int enable_dfs_chan_scan = -1;
 static bool is_mode_change_psoc_idle_shutdown;
+static bool hdd_auto_load_no_idle;
 
 #define WLAN_NLINK_CESIUM 30
 
@@ -5073,6 +5074,8 @@ static int __hdd_open(struct net_device *dev)
 		hdd_err("WLAN is currently recovering; Please try again.");
 		return -EBUSY;
 	}
+
+	hdd_auto_load_no_idle = false;
 
 	/*
 	 * This scenario can be hit in cases where in the wlan driver after
@@ -16552,7 +16555,8 @@ QDF_STATUS hdd_psoc_create_vdevs(struct hdd_context *hdd_ctx)
 	ucfg_dp_try_set_rps_cpu_mask(hdd_ctx->psoc);
 
 	if (driver_mode != QDF_GLOBAL_FTM_MODE &&
-	    driver_mode != QDF_GLOBAL_EPPING_MODE)
+	    driver_mode != QDF_GLOBAL_EPPING_MODE &&
+	    !hdd_auto_load_no_idle)
 		hdd_psoc_idle_timer_start(hdd_ctx);
 
 	return QDF_STATUS_SUCCESS;
@@ -19451,6 +19455,19 @@ static void __exit hdd_module_exit(void)
 	wlan_deinit_sysfs();
 }
 #endif
+
+// Auto-load built-in driver as in downstream msm-4.4.
+static int __init hdd_auto_load(void)
+{
+	hdd_auto_load_no_idle = true;
+	if (hdd_driver_load()) {
+		hdd_auto_load_no_idle = false;
+		hdd_err("Failed to auto-load driver");
+	}
+
+	return 0;
+}
+late_initcall(hdd_auto_load);
 
 static int fwpath_changed_handler(const char *kmessage,
 				  const struct kernel_param *kp)

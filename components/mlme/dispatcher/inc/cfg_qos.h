@@ -50,7 +50,7 @@
 			"gTxAggregationSize", \
 			0, \
 			ADDBA_TXAGGR_SIZE, \
-			ADDBA_TXAGGR_SIZE, \
+			64, \
 			CFG_VALUE_OR_DEFAULT, \
 			"Tx Aggregation size value")
 
@@ -189,7 +189,7 @@
 			"gRxAggregationSize", \
 			1, \
 			1024, \
-			256, \
+			64, \
 			CFG_VALUE_OR_DEFAULT, \
 			"Rx Aggregation size value")
 

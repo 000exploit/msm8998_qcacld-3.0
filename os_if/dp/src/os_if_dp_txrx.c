@@ -30,7 +30,6 @@
 #include <linux/inetdevice.h>
 #include <linux/wireless.h>
 #include <net/cfg80211.h>
-#include <net/gro.h>
 #include <cdp_txrx_cmn.h>
 #include <cdp_txrx_peer_ops.h>
 #include <cdp_txrx_misc.h>
